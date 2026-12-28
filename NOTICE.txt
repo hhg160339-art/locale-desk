@@ -1,0 +1,6 @@
+Bergamot Translator, @browsermt/bergamot-translator 0.4.9
+Mozilla Public License 2.0 https://mozilla.org/MPL/2.0/
+Source code: https://github.com/browsermt/bergamot-translator
+Distribution: https://registry.npmjs.org/@browsermt/bergamot-translator/-/bergamot-translator-0.4.9.tgz
+Language files downloaded on demand from the Bergamot model registry and Mozilla Firefox Remote Settings. See packs5.json for individual URLs and checksums.
+Chinese to English and English to German, French, Italian and Spanish weights from Mozilla, MPL 2.0, distributed in unmodified consecutive chunks. Original files and SHA-256 hashes in packs5.json.

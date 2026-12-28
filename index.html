@@ -1,0 +1,432 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-inline'; style-src 'unsafe-inline'; worker-src 'self'; connect-src 'self' https://bergamot.s3.amazonaws.com; img-src data:; form-action 'none'; base-uri 'none'"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Locale Desk · 五语本地翻译</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f5;color:#153a31;font:16px/1.55 system-ui,"Microsoft YaHei",sans-serif}main{margin:auto;max-width:1190px;padding:32px 4%}header,.line,footer,nav,.actions{display:flex;align-items:center;justify-content:space-between;gap:10px}header{margin-bottom:32px}h1{font:600 29px Georgia;margin:0;letter-spacing:-1px}h1 span{font:500 15px system-ui;letter-spacing:0;margin-left:14px;border-left:1px solid #becbc5;padding-left:14px}button,textarea,select{font:inherit;color:inherit}button,select{font-size:14px;padding:8px 13px;border:1px solid #d1ddd7;background:#fff;border-radius:6px;cursor:pointer;font-weight:550}button:hover{border-color:#1f7658}button:disabled{opacity:.46;cursor:default}.quiet{border:none;background:none;color:#536c61;padding:6px}.quiet:hover{text-decoration:underline}article{display:grid;grid-template-columns: .88fr 1.12fr;gap:18px}section{background:white;border:1px solid #d9e1dc;border-radius:8px;padding:22px;min-width:0;display:flex;flex-direction:column}h2{font-size:18px;margin:0}.line{min-height:40px}small,footer{font-size:14px;color:#587065}nav,.src{min-height:63px;margin:10px 0}nav{gap:5px}nav button{min-width:0;flex:1;display:grid;place-items:center;padding:6px 0;gap:1px;font-size:15px}nav span{font-size:12px;font-weight:450}button.chosen,.solid{background:#154f3f;color:white;border-color:#154f3f}.green{color:#1c553d;background:#e9f5eb}.src{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:4px}textarea{display:block;width:100%;height:clamp(260px,39vh,510px);resize:vertical;background:#fafbfa;border:1px solid #dce5df;padding:15px;line-height:1.7;border-radius:5px;outline-color:#33735f}textarea::placeholder{color:#74857d}.actions{margin-top:14px}.actions button{padding:12px;font-size:16px}.actions button:last-child{flex:1}.lime{background:#dff498;border-color:#c3de70}#status{font-size:14px;overflow-wrap:anywhere;padding:8px 0;min-height:40px;color:#805119}.row{display:flex;justify-content:space-between;align-items:center;gap:6px;min-height:40px}#note{color:#196142;font-size:15px;overflow-wrap:anywhere}#bar{font-size:14px;color:#49685b}footer{margin-top:18px;flex-wrap:wrap}select{appearance:none;padding-right:29px;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23204b39'/%3E%3C/svg%3E") no-repeat right 10px center}button:focus-visible{outline:2px solid #658f35}#verify{white-space:nowrap}
+@media(max-width:780px){main{padding:16px 10px}header{margin-bottom:18px}article{grid-template-columns:1fr;gap:12px}section{padding:14px}h1{font-size:24px}h1 span{margin-left:8px;padding-left:8px;font-size:14px}#input{height:140px}#output{height:230px}.src{min-height:0}nav{margin:4px 0 10px}.actions button{font-size:14px;padding:12px 6px}#mini{display:none}.row{flex-wrap:wrap}}
+
+#setup{padding:16px 20px;margin:0 0 16px;background:#e7efe8;border:1px solid #d2e3d7;border-radius:8px}
+#setup .line{flex-wrap:wrap}#init{padding:10px 16px}#packs{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}#packs span{background:#fff;border-radius:4px;padding:4px 9px;font-size:14px}
+#packs span.ok{color:#116142;background:#f4fff8}#packs span.bad{color:#843f18}
+#hint{display:block;margin:4px 0}#setup.complete{padding:6px 16px}#setup.complete #packs,#setup.complete #hint{display:none}
+#setup.complete strong{font-weight:500;font-size:14px}#setup.complete #init{padding:4px 10px;background:transparent;color:#24553e;border:none}
+header{margin-bottom:16px}#status{overflow-wrap:anywhere}#setup [hidden]{display:none}
+@media(max-width:780px){#setup{padding:12px}#init{width:100%}#setup.complete #init{width:auto}#packs span{font-size:13px}}
+header>div{display:flex;align-items:center;gap:8px}
+#archive{width:min(600px,94vw);max-height:88dvh;border:1px solid #cedbd5;border-radius:8px;color:inherit;padding:20px;background:#fff}
+#archive::backdrop{background:#102e265c}
+#filter{width:100%;font:inherit;border:1px solid #bbcdc4;padding:10px 12px;color:inherit;border-radius:5px;margin:14px 0 8px;outline-color:#33735f}
+#entries{overflow:auto;max-height:51dvh;margin-top:10px;overscroll-behavior:contain}
+#entries>div{display:flex;gap:8px;align-items:center;border-top:1px solid #e1e9e4;padding:5px 0}
+.pick{min-width:0;flex:1;text-align:left;padding:9px 8px;border:none;font-size:16px}
+.pick:hover,.pick.current{background:#edf5ef}
+.pick span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.pick small{display:block;font-weight:400;margin-top:4px}
+#entries .quiet:hover{color:#963022}
+#entries p{text-align:center;color:#597267;padding:18px 0}
+#saveWarning{color:#92461b;margin-bottom:10px}
+@media(max-width:510px){header{flex-wrap:wrap}header>div{gap:5px}header button{padding:7px 9px}h1 span{display:none}#archive{padding:14px}}
+</style>
+<main><header><h1>Locale Desk<span>五语翻译</span></h1><div><button class="quiet" id="mini">小窗打开</button><button id="historyBtn" aria-haspopup="dialog">历史记录</button><button id="clear">新稿</button></div></header>
+<div role="status" id="saveWarning" hidden></div>
+<dialog id="archive" aria-labelledby="archiveTitle">
+<div class="line"><h2 id="archiveTitle">历史记录</h2><button class="quiet" id="dismiss">关闭</button></div>
+<small>仅保存在当前浏览器，最多 50 条。点击记录即可恢复。</small>
+<input type="search" id="filter" aria-label="搜索原文或译文" placeholder="搜索原文或译文" autofocus>
+<small role="status" id="total"></small>
+<div id="entries"></div>
+</dialog>
+<div id="setup"><div class="line"><strong id="summary" role="status">正在检测本机翻译</strong><button class="solid" id="init" disabled>一键初始化语言包</button></div><small id="hint">首次使用需联网，由浏览器保存语言包。已安装的包会直接复用。</small><div id="packs"></div><button id="switcher" class="quiet" style="font-size:14px;padding:4px 0"></button></div>
+<small id="memory" hidden style="color:#85581c">浏览器限制了本地存储，部分语言包仅本次可用。可以继续翻译，重新打开时可能需联网补齐。</small><article><section><div class="line"><h2>原文</h2><select id="lang" aria-label="原文语言"><option value="auto">自动识别中英文</option><option value="en">英语</option><option value="zh-CN">简体中文</option><option value="de">德语</option><option value="fr">法语</option><option value="it">意大利语</option><option value="es">西班牙语</option></select></div>
+<div class="src"><small id="policy">译文由浏览器在本机生成。原文、译文和复制进度仅保存在这台设备的当前浏览器。</small></div>
+<textarea id="input" aria-label="原文" placeholder="粘贴一条文案，保留换行、链接和标签。"></textarea>
+<div class="row"><small id="count">0 字符</small><small id="estimate"></small></div>
+<div class="actions"><button class="solid" id="go">一键翻译五语</button></div></section>
+<section id="out"><div class="line"><h2 id="name">EU · 英语</h2><span id="bar"></span><button class="quiet" id="reset">重置进度</button></div>
+<nav id="tabs" aria-label="站点"></nav>
+<textarea id="output" aria-label="本站文案" placeholder="译文将在这里显示。可直接修改本站文案。"></textarea>
+<div id="status" role="status"></div>
+<div class="actions"><button id="next">切到 UK</button><button id="copy" class="lime">复制 EU</button></div></section></article>
+<footer><span id="note" role="status">EU 和 UK 共用英文初稿，复制进度分开记录。</span><button class="quiet" hidden id="verify">核对上次复制</button></footer><small style="display:block;margin-top:1em"><a style="color:inherit" href="./NOTICE.txt" target="_blank" rel="noopener">Bergamot · 开源声明</a></small></main>
+<script>
+const $=id=>document.getElementById(id),sites=['EU','UK','DE','FR','IT','ES'],langs=['en','de','fr','it','es'],code=s=>['EU','UK'].includes(s)?'en':s.toLowerCase(),names={en:'英语',de:'德语',fr:'法语',it:'意大利语',es:'西班牙语'}
+const blank=()=>({src:'',lang:'auto',key:'',active:'EU',text:{},done:{}})
+let preparing=false,blocked=false;let state=blank(),busy=false,last=null,fail={},loading=new Set()
+const draftKey='locale-desk-v5'
+let syncing=false
+const archiveKey='locale-archive-v1'
+function records(){
+ const rows=JSON.parse(localStorage.getItem(archiveKey)||'[]')
+ if(!Array.isArray(rows))throw Error()
+ return rows
+}
+function warnStorage(){
+ $('saveWarning').hidden=false
+ $('saveWarning').textContent='浏览器存储不可用或空间不足。请先复制保留文案，再检查存储设置或删除不需要的记录。'
+}
+function save(checkpoint=false){
+ if(syncing||busy&&!checkpoint)return true
+ try{
+ if(state.src.trim()&&!state.removed){
+  if(!state.id)state.id=crypto.randomUUID()
+  const rows=records(),old=rows.find(r=>r.id===state.id)
+  const snap=ready()?state:{...state,key:'',text:{},done:{},active:'EU'}
+  const {id,src,lang,active,text,done}=snap
+  const row={id,src,lang,active,text,done,translated:!!snap.key}
+  if(!old||JSON.stringify({...old,ts:undefined})!==JSON.stringify(row)){
+   localStorage.setItem(archiveKey,JSON.stringify([{...row,ts:Date.now()},...rows.filter(r=>r.id!==id)].slice(0,50)))
+  }
+ }
+ const data=JSON.stringify(state)
+ if(data!==localStorage.getItem(draftKey))localStorage.setItem(draftKey,data)
+ $('saveWarning').hidden=true
+ return true
+ }catch{warnStorage();return false}
+}
+function showRecords(){
+ const list=$('entries'),q=$('filter').value.trim().toLocaleLowerCase()
+ list.replaceChildren()
+ try{
+ const rows=records().filter(r=>[r.src,...Object.values(r.text)].some(t=>t.toLocaleLowerCase().includes(q)))
+ $('total').textContent=(q?'匹配 ':'共 ')+rows.length+' 条'
+ if(!rows.length){const empty=document.createElement('p');empty.textContent=q?'没有找到相关文案，换个关键词试试。':'暂无历史记录。输入文案后会自动保存。';list.append(empty)}
+ for(const r of rows){
+ const item=document.createElement('div'),pick=document.createElement('button'),title=document.createElement('span'),meta=document.createElement('small'),del=document.createElement('button')
+ const current=r.id===state.id
+ pick.className='pick'+(current?' current':'')
+ title.textContent=r.src.trim().replace(/\s+/g,' ').slice(0,140)
+ const date=new Date(r.ts).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',year:'numeric',hour12:false})
+ const count=sites.filter(s=>r.text[s]?.trim()).length
+ meta.textContent=[current?'当前稿':'',date,count?'已译 '+count+'/6 · 已复制 '+sites.filter(s=>r.done[s]).length+'/6':'草稿'].filter(Boolean).join('  ·  ')
+ pick.append(title,meta)
+ pick.onclick=()=>{
+ if(busy||!save())return
+ const fresh=records().find(x=>x.id===r.id)
+ if(!fresh){showRecords();return}
+ const {ts,translated,...saved}=fresh
+ state={...blank(),...saved};if(translated)state.key=key()
+ last=null;fail={};$('input').value=state.src;$('lang').value=state.lang
+ $('archive').close();render();paint();note('已恢复文案和站点进度，剪贴板未改变。')
+ }
+ del.className='quiet';del.textContent='删除'
+ del.onclick=()=>{
+ if(!confirm('从历史记录删除这条文案？当前编辑区不会清空。'))return
+ try{
+ localStorage.setItem(archiveKey,JSON.stringify(records().filter(x=>x.id!==r.id)))
+ if(r.id===state.id){state.removed=true;save()}
+ showRecords()
+ }catch{warnStorage()}
+ }
+ item.append(pick,del);list.append(item)
+ }
+ }catch{warnStorage();$('total').textContent='暂时无法读取历史记录'}
+}
+$('historyBtn').onclick=()=>{$('filter').value='';showRecords();$('archive').showModal();$('entries').scrollTop=0}
+$('dismiss').onclick=()=>$('archive').close()
+$('filter').oninput=showRecords
+addEventListener('storage',e=>{if($('archive').open&&(e.key===archiveKey||e.key===draftKey))showRecords()})
+try{let old=JSON.parse(localStorage.getItem(draftKey)||localStorage.getItem('locale-simple'));if(old&&sites.includes(old.active))state=old}catch{}
+$('input').value=state.src;$('lang').value=state.lang
+const note=t=>$('note').textContent=t
+const from=()=>state.lang==='auto'?(/[\u3400-\u9fff]/.test(state.src)?'zh-CN':'en'):state.lang
+const key=()=>JSON.stringify([from(),state.src])
+const ready=()=>state.key===key()
+const has=s=>ready()&&!!state.text[s]?.trim()
+function stats(){
+ $('count').textContent=Array.from(state.src).length+' 字符'
+ $('estimate').textContent=state.src?'原文 · '+(names[from()]||'中文'):''
+ $('go').disabled=busy||preparing||blocked||!state.src.trim()
+ $('go').textContent=busy?'翻译中 · '+loading.size+' 语待完成':ready()&&sites.some(s=>!has(s))?'只补译缺失语种':ready()?'五语已完成':'一键翻译五语'
+ $('go').disabled||=ready()&&sites.every(has)
+ $('bar').textContent='已复制 '+sites.filter(s=>has(s)&&state.done[s]).length+' / 6'
+ $('tabs').replaceChildren(...sites.map(s=>{let b=document.createElement('button'),m=document.createElement('span');b.textContent=s;b.className=s===state.active?'chosen':(has(s)&&state.done[s]?'green':'');m.textContent=has(s)?(state.done[s]?'✓ 已复制':'待复制'):loading.has(code(s))?'翻译中':ready()?'待补译':'待翻译';b.append(m);b.onclick=()=>{state.active=s;render()};return b}))
+ let a=state.active
+ $('copy').disabled=!has(a)
+ $('status').textContent=ready()?(fail[code(a)]||Object.entries(fail).map(([k,e])=>names[k]+' · '+e).join(' / ')):''
+ $('verify').hidden=!last
+ save()
+}
+function render(){
+ let a=state.active,k=code(a),i=sites.indexOf(a)
+ $('name').textContent=a+' · '+names[k]
+ $('output').value=ready()?state.text[a]||'':''
+ $('output').disabled=!ready()||loading.has(k)
+ $('copy').textContent='复制 '+a
+ $('next').textContent='切到 '+sites[(i+1)%sites.length]
+ $('lang').disabled=$('input').readOnly=$('clear').disabled=$('historyBtn').disabled=busy
+ stats()
+}
+$('input').oninput=$('lang').onchange=()=>{if(ready()||state.removed){state=blank()}state.src=$('input').value;state.lang=$('lang').value;last=null;fail={};note('');render();if(!preparing)paint()}
+$('output').oninput=()=>{if(state.removed){delete state.id;delete state.removed}state.text[state.active]=$('output').value;state.done[state.active]=false;last=null;last=null;delete fail[code(state.active)];stats()}
+$('reset').onclick=()=>{state.done={};state.active='EU';last=null;note('已重置复制进度，译文保留。');render()}
+$('clear').onclick=()=>{if(!save()&&state.src.trim()&&!confirm('当前稿未保存，仍要开始新稿吗？'))return;state=blank();last=null;fail={};$('input').value='';$('lang').value='auto';note('');render();$('input').focus();paint()}
+$('mini').onclick=()=>window.open(location.href,'localeCopy','popup,width=475,height=880')
+addEventListener('storage',e=>{
+ if(preparing||busy||e.key!==draftKey||!e.newValue)return
+ try{
+  if(localStorage.getItem(draftKey)!==e.newValue||JSON.stringify(state)===e.newValue)return
+  const x=JSON.parse(e.newValue)
+  if(!sites.includes(x.active))return
+  syncing=true
+  state=x;$('input').value=x.src;$('lang').value=x.lang;last=null;fail={};render();paint()
+ }finally{syncing=false}
+})
+async function copy(){
+ const s=state.active,t=state.text[s]
+ if(!has(s))return
+ try{await navigator.clipboard.writeText(t)}catch{let el=$('output');el.select();if(!document.execCommand?.('copy'))return note('请按 Ctrl+C 或 ⌘C 复制已选文案。')}
+ if(state.text[s]!==t||!ready())return
+ state.done[s]=true;last={s,t}
+ note('剪贴板中是 '+s+' 文案。'+(sites.every(k=>state.done[k])?'六站已全部复制。':'请粘贴到 '+s+' 站。'));render()
+}
+$('copy').onclick=copy
+$('next').onclick=()=>{
+ state.active=sites[(sites.indexOf(state.active)+1)%sites.length]
+ render()
+}
+$('verify').onclick=async()=>{try{note(last.s+((await navigator.clipboard.readText())===last.t?' 剪贴板全文一致 ✓':' 剪贴板内容已变化'))}catch{note('浏览器未允许读取剪贴板。')}}
+const nativeOK=typeof globalThis.Translator?.create==='function'
+let portable=true
+try{
+ const mode=localStorage.getItem('local-mode')
+ const hasPack=Object.keys(localStorage).some(k=>k.startsWith('local-bergamot-v1:'))
+ const hasChrome=Object.keys(localStorage).some(k=>k.startsWith('locale-desk-ready-v1:'))
+ portable=!nativeOK||location.hash==='#portable'||(location.hash!=='#native'&&(mode==='portable'||(mode!=='native'&&(hasPack||!hasChrome||state.key&&sites.some(s=>!has(s))))))
+ if(location.hash==='#portable'||hasPack&&mode===null)localStorage.setItem('local-mode','portable')
+}catch{}
+let lib
+function getLib(){return lib??=import('./portable5.js').catch(e=>{lib=null;throw e})}
+$('switcher').onclick=()=>{
+ try{localStorage.setItem('local-mode',portable?'native':'portable')}catch{}
+ location.replace(location.pathname+location.search+(portable?'#native':'#portable'));location.reload()
+}
+const nativeFailed=new Set(),pool=new Map(),jobs=new Map(),progress=new Map(),trouble=new Map()
+const basePairs=['en-de','en-fr','en-it','en-es','zh-en']
+const source=()=>from().split('-')[0]
+const wanted=()=>[...new Set([...basePairs,...(!['en','zh'].includes(source())?[source()+'-en']:[])])]
+const label=p=>p==='zh-en'?'中译英':p.startsWith('en-')?names[p.slice(3)]:names[p.slice(0,2)]+'译英'
+const opts=p=>({sourceLanguage:p.split('-')[0],targetLanguage:p.split('-')[1]})
+const warmed=()=>portable?'local-bergamot-v1':'locale-desk-ready-v1'
+function paint(){
+ let need=wanted(),n=need.filter(p=>pool.has(p)).length,ok=n===need.length,compact=ok&&!preparing
+ $('setup').classList.toggle('complete',compact)
+ $('switcher').hidden=!nativeOK||preparing||busy
+ $('switcher').textContent=portable?'改用浏览器内置翻译':'下载遇到问题？切换到独立语言包'
+ $('init').disabled=preparing||busy||blocked
+ $('init').textContent=compact?'检查语言包':preparing?'正在准备…':n||trouble.size?'继续初始化':'一键初始化语言包'
+ $('summary').textContent=blocked?'浏览器无法保存或运行语言包':ok?(portable?'独立语言包已就绪 · ':'浏览器翻译已就绪 · ')+n+' / '+n:(preparing?'正在初始化':portable?'独立语言包':'本机语言包')+' · '+n+' / '+need.length
+ $('hint').textContent=blocked?'请在普通浏览器窗口直接打开链接，并允许网站存储。':trouble.size?'保留已就绪语言。请联网点击继续初始化，只重试缺失项。':preparing?'请保持网页打开。浏览器正在准备语言包并逐个试译。':portable?'独立语言包约 146 MB，首次联网下载，保存在当前浏览器。文案在本机翻译。':'首次使用请联网，点击一次准备中译英和英译德、法、意、西。已安装的包直接复用。'
+ $('packs').replaceChildren(...need.map(p=>{let z=document.createElement('span');z.className=pool.has(p)?'ok':trouble.has(p)?'bad':'';z.textContent=label(p)+' · '+(pool.has(p)?'已就绪':trouble.get(p)||progress.get(p)||'待初始化');return z}))
+}
+function reason(e){
+ if(e.name==='NotReadableError')return '无法读取本机模型'
+ if(e.name==='UnknownError')return '浏览器翻译引擎异常'
+ if(e.name==='OperationError')return '浏览器翻译失败'
+ return ({NotAllowedError:'请再次点击授权',NotSupportedError:'浏览器或策略不支持',NetworkError:'下载失败',AbortError:'已超时，请重试',QuotaExceededError:'资源不足',SecurityError:'权限受限',InvalidStateError:'请刷新重试'})[e.name]||('语言包异常 · '+e.name)
+}
+function make(p){
+ if(pool.has(p))return Promise.resolve(pool.get(p))
+ if(jobs.has(p))return jobs.get(p)
+ trouble.delete(p);progress.set(p,'正在连接')
+ const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),240000)
+ const job=(async()=>{
+ let t
+ try{
+ t=portable?await (await getLib()).prepare(p,ac.signal,msg=>{progress.set(p,msg);paint()}):await Translator.create({...opts(p),signal:ac.signal,monitor(m){m.addEventListener('downloadprogress',e=>{if(ac.signal.aborted||pool.has(p))return;let pct=Math.min(100,Math.max(0,Math.round(e.loaded*100)));progress.set(p,pct===100?'正在加载':pct+'%');paint()})}})
+ progress.set(p,'试译中');paint()
+ const probe={en:'Good morning!',zh:'早上好！',de:'Guten Morgen!',fr:'Bonjour !',it:'Buongiorno!',es:'¡Buenos días!'}[opts(p).sourceLanguage]
+ const sample=await t.translate(probe,{signal:ac.signal})
+ if(!sample?.trim()||sample.trim()===probe)throw Error('no result')
+ pool.set(p,t)
+ try{localStorage.setItem(warmed()+':'+p,'1')}catch{}
+ return t
+ }catch(e){if(!portable)nativeFailed.add(p);t?.destroy?.();trouble.set(p,portable?(e.name==='QuotaExceededError'?'存储空间不足':progress.get(p)==='试译中'?'试译失败':e.message.startsWith('文件 ')?e.message:'下载失败'):reason(e));throw e}
+ finally{clearTimeout(tm);progress.delete(p);paint()}
+ })()
+ jobs.set(p,job);job.then(()=>jobs.delete(p),()=>jobs.delete(p));return job
+}
+async function init(list=wanted()){
+ if(preparing||blocked||busy)return
+ preparing=true;stats();paint()
+ try{if(portable){for(const p of list)await make(p).catch(()=>{})}else await Promise.allSettled(list.map(make))}finally{preparing=false;paint();stats()}
+}
+$('init').onclick=()=>{
+ if(wanted().every(p=>pool.has(p))){$('setup').classList.toggle('complete');return}
+ init()
+}
+async function boot(){
+ blocked=portable&&(!globalThis.Worker||!globalThis.WebAssembly||!globalThis.crypto?.subtle)
+ render();paint()
+ if(blocked)return
+ const active=wanted()
+ let readyList=(await Promise.all(active.map(async p=>{
+ try{if(portable)return (await (await getLib()).installed(p))||localStorage.getItem(warmed()+':'+p)==='1'?p:null;const a=await Translator.availability(opts(p));if(a==='available')return p
+ if(a==='unavailable')trouble.set(p,'当前不可用')
+ else if(localStorage.getItem(warmed()+':'+p)==='1')return p
+ }catch{}return null
+ }))).filter(Boolean)
+ if(!preparing&&!busy&&readyList.length){
+ await init(readyList)
+ }
+ paint()
+}
+const keep=/(?:https?:\/\/|www\.)[^\s<>，。！？；、]+|[\w.%+-]+@[\w.-]+\.[A-Za-z]{2,}|\[[^\]\n]+\]|\{+[^}\n]+\}+|[@#][\p{L}\d_]+(?:[.-][\p{L}\d_]+)*|xTool(?: Creative Space)?|Atomm|Gleam|WonderPress|\b(?=[A-Z\d_-]*\d)(?=[A-Z\d_-]*[A-Z])[A-Z\d_-]+\b|\b(?:CET|CEST|BST|GMT|MEZ|MESZ|UTC)\b|\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier}|\u200D\p{Extended_Pictographic})*|\p{Regional_Indicator}{2}|[€£$]?\d+(?:[.,:/-]\d+)*%?/gu
+const same=(a,b)=>JSON.stringify((a.match(keep)||[]).sort())===JSON.stringify((b.match(keep)||[]).sort())
+const months='January February March April May June July August September October November December'.split(' ')
+const enDigits='zero one two three four five six seven eight nine ten eleven twelve'.split(' ')
+function compatible(s,v){
+ if(same(s,v))return v
+ if(!/[\u3400-\u9fff]/.test(s))return null
+ const expected=s.replace(/(\d{1,2})\s*月(?=\s*\d{1,2}\s*日)/g,(m,num)=>months[num-1]&&v.includes(months[num-1])?months[num-1]:m)
+ for(const n of expected.match(keep)||[]){
+  if(/^\d+$/.test(n)&&enDigits[+n]&&!v.match(keep)?.includes(n))v=v.replace(new RegExp('\\b'+enDigits[+n]+'\\b','i'),n)
+ }
+ return same(expected,v)?v:null
+}
+function normaliseDeadline(s){
+ const date=new RegExp('\\b(by|before|until) (\\d{1,2}:\\d{2}) (CET|CEST|UTC|GMT|BST) on ('+months.join('|')+') (\\d{1,2})(?![\\d,])','gi')
+ return s.replace(date,(_,prep,time,zone,month,day)=>(prep.toLowerCase()==='by'?'no later than':prep)+' '+day+' '+month+' at '+time+' '+zone)
+}
+function preserveZone(s,v){
+ const times=[...s.matchAll(/\b(\d{1,2}):(\d\d) (CET|CEST)\b/g)]
+ if(times.length!==1)return v
+ const [[token,hour,minute,zone]]=times
+ const forms=zone==='CET'?'MEZ|CET':'MESZ|CEST'
+ const clock=hour+'(?::|\\s*h(?:eures?)?\\s*)'+minute
+ const re=new RegExp('\\b(?:'+clock+(minute==='00'?'|'+hour+'\\s+heures?':'')+')(?:\\s+Uhr)?\\s*(?:(?:'+forms+')\\b|\\(heure d[’\\x27]Europe centrale\\))','i')
+ return v.replace(re,token)
+}
+const translateUnit=async(t,s,pair)=>{
+ if(pair.startsWith('en-'))s=normaliseDeadline(s)
+ const tokens=[],masked=s.replace(keep,x=>{tokens.push(x);return 'ZXQ'+tokens.length+'QXZ'})
+ if(!/\p{L}/u.test(masked.replace(/ZXQ\d+QXZ/g,'')))return s
+ const call=async q=>{
+  const v=await t.translate(q)
+  if(!v?.trim())throw Error('返回空译文')
+  return v.trim().replace(/[\r\n]+/g,' ')
+ }
+ const raw=preserveZone(s,await call(s)),valid=compatible(s,raw)
+ if(valid&&!/[\u3400-\u9fff]/.test(raw.replace(keep,'')))return valid
+ if(!tokens.length)return raw
+ const alt=(await call(masked)).replace(/Z\s*X\s*Q\s*(\d+)\s*Q\s*X\s*Z/gi,(_,n)=>'ZXQ'+n+'QXZ')
+ if((alt.match(/ZXQ\d+QXZ/g)||[]).join()===(masked.match(/ZXQ\d+QXZ/g)||[]).join()){
+  const restored=alt.replace(/ZXQ(\d+)QXZ/g,(_,n)=>tokens[n-1])
+  if(same(s,restored))return restored
+ }
+ const parts=[]
+ let start=0
+ const bit=async f=>{if(!/\p{L}/u.test(f))return f;const v=await call(f.trim());return f.replace(f.trim(),()=>v)}
+ for(const m of s.matchAll(keep)){
+  parts.push(await bit(s.slice(start,m.index)),m[0]);start=m.index+m[0].length
+ }
+ parts.push(await bit(s.slice(start)))
+ return parts.join('')
+}
+function units(line,src){
+ const segments=typeof Intl.Segmenter==='function'?Array.from(new Intl.Segmenter(src,{granularity:'sentence'}).segment(line),s=>s.segment):[line]
+ const limit=src==='zh'?115:410,out=[]
+ for(let s of segments){
+  while(s.length>limit){
+   const positions=[...s.slice(0,limit).matchAll(/[，；、,:;]|\s/gu)]
+   let n=(positions.at(-1)?.index??-1)+1
+   if(n<limit/3)n=limit
+   for(const m of s.matchAll(keep))if(m.index<n&&m.index+m[0].length>n){n=m.index||m[0].length;break}
+   if(/[\uDC00-\uDFFF]/.test(s[n]))n++
+   out.push(s.slice(0,n));s=s.slice(n)
+  }
+  if(s)out.push(s)
+ }
+ return out
+}
+const linkPattern=/(?:https?:\/\/|www\.)[^\s<>，。！？；、]+|[\w.%+-]+@[\w.-]+\.[A-Za-z]{2,}/gu
+async function lineTranslate(t,line,pair){
+ const parts=[]
+ let start=0
+ for(const m of line.matchAll(linkPattern)){
+  parts.push(await prose(t,line.slice(start,m.index),pair),m[0])
+  start=m.index+m[0].length
+ }
+ parts.push(await prose(t,line.slice(start),pair))
+ return parts.join('')
+}
+async function prose(t,line,pair){
+ const src=pair.split('-')[0],out=[]
+ for(const piece of units(line,src)){
+  const [,first,body,last]=piece.match(/^((?:\s|\p{Extended_Pictographic}|\uFE0F|\p{Emoji_Modifier}|\u200D|\p{Regional_Indicator})*)([\s\S]*?)((?:\s|\p{Extended_Pictographic}|\uFE0F|\p{Emoji_Modifier}|\u200D|\p{Regional_Indicator})*)$/u)
+  let v=body?await translateUnit(t,body,pair):''
+  if(pair==='en-es'&&v.endsWith('?')&&!v.includes('¿')&&!/https?:|www\./i.test(v))v='¿'+v
+  if(src==='zh'&&out.length&&!/\s$/.test(out.at(-1))&&!/^\s/.test(piece))out.push(' ')
+  out.push(first+v+last)
+ }
+ return out.join('')
+}
+async function trans(pair,txt){
+ const fallback=async()=>{
+  note('正在恢复'+label(pair)+'，已完成的站点会保留。')
+  pool.get(pair)?.destroy?.();pool.delete(pair)
+  if(!portable){
+   portable=true
+   try{localStorage.setItem('local-mode','portable')}catch{}
+  }
+  try{await make(pair)}catch(e){throw Error(label(pair)+' · '+(trouble.get(pair)||reason(e)))}
+  return translateText(pair,txt)
+ }
+ if(!pool.has(pair)&&(!portable||nativeFailed.has(pair)))return fallback()
+ try{return await translateText(pair,txt)}
+ catch(e){
+  if(pool.has(pair)&&(typeof pool.get(pair).destroy==='function'||!portable))return fallback()
+  if(!pool.has(pair))throw Error(label(pair)+' · '+(trouble.get(pair)||'语言包未加载'))
+  throw e
+ }
+}
+async function translateText(pair,txt){
+ const m=pool.get(pair)
+ if(!m)throw Error('请初始化'+label(pair)+'语言包')
+ const parts=[],lines=txt.split('\n')
+ for(const [i,line] of lines.entries()){
+  note('正在翻译'+label(pair)+' · 第 '+(i+1)+' / '+lines.length+' 行')
+  try{parts.push(await lineTranslate(m,line,pair))}catch(e){throw Error(label(pair)+'第 '+(i+1)+' 行 · '+(e.message||reason(e)))}
+ }
+ return parts.join('\n')
+}
+async function translateAll(){
+ if(busy||preparing||blocked||!state.src.trim())return
+ if(!ready()){
+ if(state.key&&Object.values(state.done).some(Boolean)&&!confirm('翻译新文案将替换上一条译文和复制进度，继续吗？'))return
+ if(state.removed){delete state.id;delete state.removed}
+ state.key=key();state.done={};state.text={};state.active='EU';last=null
+ }
+ const pending=langs.filter(k=>sites.some(s=>code(s)===k&&!has(s)))
+ const src=source(),text=state.src
+ const needed=[...new Set([...(src==='en'?[]:[src+'-en']),...pending.filter(k=>k!=='en'&&k!==src).map(k=>'en-'+k)])]
+ let missing=needed.filter(p=>!pool.has(p))
+ busy=true;fail={};loading=new Set(pending);render();paint()
+ try{
+ if(missing.length){
+ note('正在准备本机语言包…')
+ if(portable){for(const p of missing)await make(p).catch(()=>{})}else await Promise.allSettled(missing.map(make))
+ }
+ let en=src==='en'?text:null
+ let sourceError='';if(!en)try{en=await trans(src+'-en',text)}catch(e){en=null;sourceError=e.message}
+ for(let k of pending){
+ try{
+ note('正在生成'+names[k]+'文案…')
+ let v
+ if(k===src)v=text
+ else if(!en)throw Error(sourceError||'中转英文失败')
+ else v=k==='en'?en:await trans('en-'+k,en)
+ if(!v?.trim())throw Error('译文为空')
+ for(let s of sites)if(code(s)===k&&!has(s)){state.text[s]=v;state.done[s]=false}
+ }catch(e){fail[k]=e.name==='Error'?e.message:reason(e)}
+ save(true)
+ loading.delete(k)
+ if(code(state.active)===k||!$('output').matches(':focus'))render();else stats()
+ }
+ }finally{
+ busy=false;loading.clear();render();paint()
+ if(Object.keys(fail).length)note('已保留完成的站点。'+[...new Set(Object.values(fail))].join(' / '))
+ else if(!last)note('五语已完成 · '+(src==='en'?'EU 与 UK 沿用英文原稿。':'其他语种通过英文转译，请核对专有名词。'))
+ }
+}
+$('go').onclick=translateAll
+boot()
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{})
+</script></html>
